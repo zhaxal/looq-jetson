@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ffprobe -v quiet -print_format json -show_streams \"/home/jetson/projects/looq-jetson/video/Walking London's Oxford Street on a BUSY afternoon \\(4K HDR\\).webm\")",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); [print\\(s.get\\('codec_type'\\), s.get\\('codec_name'\\), s.get\\('width'\\), s.get\\('height'\\), s.get\\('r_frame_rate'\\), s.get\\('duration'\\)\\) for s in d['streams']]\")"
+    ]
+  }
+}

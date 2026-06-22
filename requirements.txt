@@ -1,0 +1,26 @@
+# Core runtime deps for the Jetson ad-attention analytics system.
+#
+# NOTE on onnxruntime-gpu: do NOT install it from PyPI on the Jetson — PyPI has
+# no aarch64/Jetson binary. Install the JetPack-5 / Python-3.8 wheel from the
+# NVIDIA Jetson Zoo instead (see install/setup_jetson.sh). It is intentionally
+# left out of this file so `pip install -r requirements.txt` does not pull the
+# wrong (CPU/x86) build.
+
+depthai>=2.24,<3.0      # OAK-D-Lite host API (prebuilt aarch64 wheel on PyPI)
+onnx>=1.12              # model loading / shape inspection
+numpy>=1.17             # already present on the system
+PyYAML>=5.3             # config.yaml parsing
+
+# NOTE: insightface is intentionally NOT a dependency. The runtime uses
+# onnxruntime directly, and install/download_models.sh fetches the SCRFD +
+# genderage ONNX from the public buffalo_l release zip. insightface would pull
+# in opencv-python-headless, which shadows the JetPack OpenCV and breaks the
+# GUI preview (imshow -> "function not implemented").
+
+# opencv (cv2 4.5.4, GTK GUI) is provided by the JetPack system image — do NOT
+# pip-install opencv-python or opencv-python-headless on Jetson; either will
+# shadow the system build. If one sneaks in via a dependency:
+#   pip uninstall -y opencv-python opencv-python-headless
+
+# Test-only
+pytest>=6.0

@@ -1,0 +1,68 @@
+# Configuration for the ad-attention analytics pipeline.
+# Tune on-site; nothing here stores or transmits images.
+
+camera:
+  # OAK-D-Lite color-camera capture resolution. Frames are downscaled to
+  # `inference_width` before detection to keep the GPU load reasonable.
+  fps: 20
+  preview_width: 1280       # color preview/source width streamed to host
+  preview_height: 720
+  inference_width: 640      # detector input width (keeps aspect ratio)
+  enable_depth: true        # stereo depth -> distance_m (set false to save compute)
+
+inference:
+  # onnxruntime execution-provider preference order. TensorrtExecutionProvider
+  # gives the TensorRT acceleration; CUDA is the fallback, CPU the last resort.
+  providers:
+    - TensorrtExecutionProvider
+    - CUDAExecutionProvider
+    - CPUExecutionProvider
+  trt_fp16: true
+  trt_engine_cache_dir: models/trt_cache   # cached TRT engines (built on first run)
+  models_dir: models
+
+detection:
+  model: models/scrfd_10g_bnkps.onnx   # SCRFD: bbox + score + 5 landmarks
+  score_threshold: 0.5
+  nms_threshold: 0.4
+  min_face_px: 20            # ignore faces smaller than this (too far / noise)
+
+attributes:
+  # How often (in frames) to run the heavy classifiers per tracked face.
+  # 1 = every frame. Higher = lower GPU load, slower attribute updates.
+  throttle_frames: 8
+  genderage_model: models/genderage.onnx
+  emotion_model: models/emotion-ferplus-8.onnx
+  age_buckets: [0, 12, 18, 25, 35, 45, 55, 65, 120]   # bucket edges (years)
+  enable_age: true
+  enable_gender: true
+  enable_emotion: true
+
+attention:
+  # "Looking at ad" from head-pose yaw/pitch (degrees). Because the camera sits
+  # BESIDE the ad, apply an angular offset so 0 means "facing the ad".
+  yaw_offset_deg: 0.0
+  pitch_offset_deg: 0.0
+  yaw_threshold_deg: 25.0
+  pitch_threshold_deg: 20.0
+  min_attention_seconds: 0.5   # ignore glances shorter than this when emitting
+
+tracking:
+  max_disappeared_frames: 15   # drop a track after N frames without a match
+  iou_threshold: 0.3           # min IOU to associate a detection with a track
+
+analytics:
+  # "events": one anonymized row per person when their track ends.
+  # "aggregate": only periodic histogram counts (most privacy-preserving).
+  mode: events
+  aggregate_interval_seconds: 300
+
+storage:
+  formats: [csv, json]         # any of: csv, json
+  output_dir: data             # rotated by date; NEVER contains images
+  csv_filename: attention_events
+  json_filename: attention_events
+
+display:
+  show_preview: true           # overridden by --headless
+  window_name: "looq | ad attention (press q to quit)"

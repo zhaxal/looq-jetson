@@ -1,0 +1,19 @@
+# Models and TRT engine cache (downloaded/built, not source)
+models/*.onnx
+models/trt_cache/
+
+# Collected data (anonymized, but still runtime output)
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# Privacy guard: never commit captured imagery
+*.jpg
+*.jpeg
+*.png
+*.mp4
+*.avi
